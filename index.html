@@ -1,0 +1,540 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Royal Earn</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#0f172a;
+color:white;
+padding-bottom:100px;
+}
+
+.topbar{
+background:#111827;
+padding:15px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+border-bottom:2px solid #2563eb;
+}
+
+.notice{
+background:#1e293b;
+margin:15px;
+padding:15px;
+border-radius:15px;
+border:1px solid #2563eb;
+position:relative;
+}
+
+.notice h3{
+margin-bottom:10px;
+color:#38bdf8;
+}
+
+.notice button{
+margin-top:10px;
+background:#22c55e;
+border:none;
+padding:8px 20px;
+color:white;
+border-radius:10px;
+}
+
+.container{
+padding:15px;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:20px;
+margin-bottom:15px;
+box-shadow:0 0 10px rgba(0,0,0,0.3);
+}
+
+.balance{
+font-size:35px;
+font-weight:bold;
+margin-top:10px;
+color:#38bdf8;
+}
+
+.btn{
+width:100%;
+padding:14px;
+border:none;
+border-radius:15px;
+margin-top:10px;
+font-size:18px;
+font-weight:bold;
+}
+
+.watch{
+background:#2563eb;
+color:white;
+}
+
+.withdraw{
+background:#22c55e;
+color:white;
+}
+
+.deposit{
+background:#f59e0b;
+color:white;
+}
+
+.channel{
+display:flex;
+align-items:center;
+gap:10px;
+background:#1e293b;
+padding:15px;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+.channel img{
+width:50px;
+height:50px;
+border-radius:50%;
+}
+
+.menu{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+background:#111827;
+display:flex;
+justify-content:space-around;
+padding:12px;
+border-top:2px solid #2563eb;
+}
+
+.menu button{
+background:none;
+border:none;
+color:white;
+font-size:14px;
+}
+
+.section{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+.input{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background:#334155;
+color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+ROYAL EARN
+</div>
+
+<div class="notice" id="notice">
+
+<h3>📢 Notice</h3>
+
+<p>
+আমরা ১০০% বিশ্বস্ততার সাথে কাজ করি।
+আপনারা নিশ্চিন্তে আমাদের বট ব্যবহার করতে পারেন।
+</p>
+
+<button onclick="closeNotice()">
+OK
+</button>
+
+</div>
+
+<div class="container">
+
+<div class="channel">
+
+<img src="https://telegram.org/img/t_logo.png">
+
+<div>
+<h3>Royal Earn Support</h3>
+
+<a href="https://t.me/royalearncustomersup"
+style="color:#38bdf8;">
+Join Channel
+</a>
+</div>
+
+</div>
+
+<!-- HOME -->
+
+<div id="home" class="section active">
+
+<div class="card">
+
+<h2>Welcome,
+<span id="name"></span>
+</h2>
+
+<div class="balance">
+৳ <span id="balance">0</span>
+</div>
+
+<p style="margin-top:10px;">
+আজকের আয়:
+৳ <span id="todayIncome">0</span>
+</p>
+
+<p style="margin-top:5px;">
+Ads Watched:
+<span id="ads">0</span>
+</p>
+
+</div>
+
+<button class="btn watch"
+onclick="watchAd()">
+🎥 Watch Ad & Earn
+</button>
+
+<button class="btn withdraw"
+onclick="showSection('withdraw')">
+💸 Withdraw
+</button>
+
+<button class="btn deposit">
+💰 Deposit
+</button>
+
+</div>
+
+<!-- PROFILE -->
+
+<div id="profile" class="section">
+
+<div class="card">
+
+<h2>👤 Profile</h2>
+
+<p style="margin-top:15px;">
+Name:
+<span id="profileName"></span>
+</p>
+
+<p style="margin-top:10px;">
+User ID:
+<span id="uid"></span>
+</p>
+
+<p style="margin-top:10px;">
+Total Income:
+৳ <span id="profileBalance">0</span>
+</p>
+
+<p style="margin-top:10px;">
+Ads Watched:
+<span id="profileAds">0</span>
+</p>
+
+</div>
+
+</div>
+
+<!-- SHARE -->
+
+<div id="share" class="section">
+
+<div class="card">
+
+<h2>🔗 Referral</h2>
+
+<p style="margin-top:15px;">
+আপনার রেফার লিং:
+</p>
+
+<input class="input"
+id="refLink"
+readonly>
+
+<button class="btn watch"
+onclick="copyRef()">
+Copy Link
+</button>
+
+</div>
+
+</div>
+
+<!-- SUPPORT -->
+
+<div id="support" class="section">
+
+<div class="card">
+
+<h2>☎ Customer Support</h2>
+
+<p style="margin-top:15px;">
+সমস্যা হলে আমাদের Telegram Support এ যোগাযোগ করুন।
+</p>
+
+<a href="https://t.me/royalearncustomersup">
+
+<button class="btn withdraw">
+Open Support
+</button>
+
+</a>
+
+</div>
+
+</div>
+
+<!-- WITHDRAW -->
+
+<div id="withdraw" class="section">
+
+<div class="card">
+
+<h2>💸 Withdraw</h2>
+
+<select class="input">
+
+<option>bKash</option>
+
+<option>Nagad</option>
+
+</select>
+
+<input class="input"
+placeholder="Enter Number">
+
+<input class="input"
+placeholder="Amount">
+
+<button class="btn withdraw">
+Submit Withdraw
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- MENU -->
+
+<div class="menu">
+
+<button onclick="showSection('home')">
+🏠 Home
+</button>
+
+<button onclick="showSection('share')">
+🔗 Share
+</button>
+
+<button onclick="showSection('support')">
+☎ Support
+</button>
+
+<button onclick="showSection('profile')">
+👤 Profile
+</button>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://rykrhqqfuwypurlmzudu.supabase.co";
+
+const SUPABASE_KEY =
+"YOUR_PUBLISHABLE_KEY";
+
+const supabase =
+window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let tg =
+window.Telegram.WebApp;
+
+tg.expand();
+
+let user =
+tg.initDataUnsafe.user;
+
+document.getElementById("name")
+.innerHTML = user.first_name;
+
+document.getElementById("profileName")
+.innerHTML = user.first_name;
+
+document.getElementById("uid")
+.innerHTML = user.id;
+
+document.getElementById("refLink")
+.value =
+"https://t.me/royal_earn_bot?start=" + user.id;
+
+let balance = 0;
+let ads = 0;
+
+async function loadUser(){
+
+let { data } =
+await supabase
+.from("users")
+.select("*")
+.eq("user_id",
+String(user.id))
+.single();
+
+if(data){
+
+balance = data.balance || 0;
+ads = data.ads || 0;
+
+updateUI();
+
+}else{
+
+await supabase
+.from("users")
+.insert([{
+
+user_id:String(user.id),
+
+name:user.first_name,
+
+balance:0,
+
+ads:0
+
+}]);
+
+}
+
+}
+
+loadUser();
+
+function updateUI(){
+
+document.getElementById(
+"balance"
+).innerHTML = balance;
+
+document.getElementById(
+"profileBalance"
+).innerHTML = balance;
+
+document.getElementById(
+"todayIncome"
+).innerHTML = balance;
+
+document.getElementById(
+"ads"
+).innerHTML = ads;
+
+document.getElementById(
+"profileAds"
+).innerHTML = ads;
+
+}
+
+async function watchAd(){
+
+alert("Ad Watched Successfully");
+
+balance += 5;
+ads += 1;
+
+updateUI();
+
+await supabase
+.from("users")
+.update({
+
+balance:balance,
+ads:ads
+
+})
+.eq("user_id",
+String(user.id));
+
+}
+
+function showSection(id){
+
+document.querySelectorAll(
+".section"
+).forEach(sec=>{
+
+sec.classList.remove("active");
+
+});
+
+document.getElementById(id)
+.classList.add("active");
+
+}
+
+function closeNotice(){
+
+document.getElementById(
+"notice"
+).style.display="none";
+
+}
+
+function copyRef(){
+
+let copyText =
+document.getElementById(
+"refLink"
+);
+
+copyText.select();
+
+document.execCommand("copy");
+
+alert("Referral Link Copied");
+
+}
+
+</script>
+
+</body>
+</html>
+```
